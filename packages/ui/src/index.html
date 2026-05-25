@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Assistant</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-primary: #1a1a2e;
+      --bg-secondary: #16213e;
+      --bg-tertiary: #0f3460;
+      --text-primary: #e8e8e8;
+      --text-secondary: #a0a0a0;
+      --accent: #4a9eff;
+      --success: #4ade80;
+      --error: #f87171;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-secondary);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent);
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: var(--bg-tertiary);
+    }
+
+    .nav-item.active {
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Main area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      padding: 16px 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .mode-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: var(--bg-tertiary);
+    }
+
+    .mode-badge.efficiency { color: var(--success); }
+    .mode-badge.privacy { color: var(--accent); }
+
+    /* Chat area */
+    .chat-container {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.5;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: white;
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: var(--bg-secondary);
+    }
+
+    .message .agent-tag {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    /* Input area */
+    .input-area {
+      padding: 16px 24px;
+      background: var(--bg-secondary);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .input-area input:focus {
+      outline: 2px solid var(--accent);
+    }
+
+    .input-area button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .input-area button:hover {
+      opacity: 0.9;
+    }
+
+    .input-area button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Task panel */
+    .task-panel {
+      width: 280px;
+      background: var(--bg-secondary);
+      padding: 20px;
+      border-left: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .task-panel h3 {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .task-item {
+      padding: 12px;
+      background: var(--bg-primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-item .status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+    }
+
+    .task-item .status.running { background: var(--accent); }
+    .task-item .status.done { background: var(--success); }
+    .task-item .status.error { background: var(--error); }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-title">AI Assistant</div>
+    
+    <div class="nav-item active">
+      <span>💬</span> 对话
+    </div>
+    <div class="nav-item">
+      <span>📁</span> 文件库
+    </div>
+    <div class="nav-item">
+      <span>📋</span> 任务
+    </div>
+    <div class="nav-item">
+      <span>🧠</span> 知识库
+    </div>
+    <div class="nav-item">
+      <span>⚙️</span> 设置
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="header">
+      <h1>新对话</h1>
+      <span class="mode-badge efficiency">效率模式</span>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+      <div class="message assistant">
+        <div class="agent-tag">AI Assistant</div>
+        你好！我是 AI Assistant，可以帮助你完成文件操作、系统管理、搜索等任务。有什么我可以帮你的吗？
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="messageInput" placeholder="输入你的问题或指令..." />
+      <button id="sendBtn">发送</button>
+    </div>
+  </div>
+
+  <!-- Task panel -->
+  <div class="task-panel">
+    <h3>当前任务</h3>
+    <div class="task-item">
+      <span class="status"></span>
+      <span>等待输入</span>
+    </div>
+    
+    <h3>最近历史</h3>
+    <div class="task-item">
+      <span class="status done"></span>
+      <span>列出桌面文件</span>
+    </div>
+  </div>
+
+  <script>
+    const chatContainer = document.getElementById('chatContainer');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      // Add user message
+      addMessage('user', text);
+      messageInput.value = '';
+      sendBtn.disabled = true;
+
+      try {
+        // Call backend
+        const result = await window.electron.invoke('send-message', text);
+        addMessage('assistant', result.response, result.agent);
+      } catch (e) {
+        addMessage('assistant', '抱歉，发生了错误: ' + e.message);
+      }
+
+      sendBtn.disabled = false;
+    }
+
+    function addMessage(role, content, agent) {
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+      
+      if (agent) {
+        div.innerHTML = `<div class="agent-tag">${agent}</div>${escapeHtml(content)}`;
+      } else {
+        div.textContent = content;
+      }
+      
+      chatContainer.appendChild(div);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    sendBtn.onclick = sendMessage;
+    messageInput.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package ai_assistant;
+
+service AgentService {
+  rpc ExecuteTask(TaskRequest) returns (TaskResponse);
+  rpc StreamTask(stream TaskRequest) returns (stream TaskResponse);
+}
+
+message TaskRequest {
+  string session_id = 1;
+  string user_input = 2;
+  string intent = 3;
+  map<string, string> context = 4;
+}
+
+message TaskResponse {
+  bool success = 1;
+  string result = 2;
+  string error = 3;
+  string agent = 4;
+}

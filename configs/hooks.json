@@ -1,0 +1,16 @@
+{
+  "hooks": [
+    {
+      "name": "log-all-tools",
+      "type": "post_tool_use",
+      "enabled": true,
+      "description": "Log all tool executions"
+    },
+    {
+      "name": "ask-sensitive-path",
+      "type": "pre_tool_use",
+      "enabled": true,
+      "description": "Ask before accessing sensitive paths"
+    }
+  ]
+}

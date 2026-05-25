@@ -1,0 +1,36 @@
+{
+  "version": "0.1.0",
+  "modes": {
+    "default": "efficiency",
+    "available": ["efficiency", "privacy"]
+  },
+  "models": {
+    "efficiency": {
+      "provider": "anthropic",
+      "model": "sonnet",
+      "max_tokens": 200000
+    },
+    "privacy": {
+      "provider": "local",
+      "model": "llama",
+      "url": "http://localhost:8081"
+    }
+  },
+  "context": {
+    "max_tokens": 200000,
+    "compression_threshold": 160000
+  },
+  "security": {
+    "high_risk_patterns": [
+      "rm -rf", "del /f", "format", "rmdir /s",
+      "drop table", "delete from", "--shutdown"
+    ],
+    "sensitive_paths": [
+      "C:\Windows", "/System", "/etc/passwd"
+    ]
+  },
+  "gateway": {
+    "port": 8080,
+    "ws_path": "/ws"
+  }
+}
